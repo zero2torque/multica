@@ -9,6 +9,7 @@ vi.mock("electron", () => ({
 }));
 
 import { loadRuntimeConfig } from "./runtime-config-loader";
+import { DEFAULT_RUNTIME_CONFIG } from "../shared/runtime-config";
 
 describe("loadRuntimeConfig", () => {
   it("uses dev env and ignores desktop.json during electron-vite dev", async () => {
@@ -40,7 +41,7 @@ describe("loadRuntimeConfig", () => {
     });
   });
 
-  it("uses cloud defaults when packaged config is absent", async () => {
+  it("uses the built-in defaults when packaged config is absent", async () => {
     const dir = await mkdtemp(join(tmpdir(), "multica-desktop-config-"));
     await expect(
       loadRuntimeConfig({
@@ -50,12 +51,7 @@ describe("loadRuntimeConfig", () => {
       }),
     ).resolves.toEqual({
       ok: true,
-      config: {
-        schemaVersion: 1,
-        apiUrl: "https://api.multica.ai",
-        wsUrl: "wss://api.multica.ai/ws",
-        appUrl: "https://multica.ai",
-      },
+      config: { ...DEFAULT_RUNTIME_CONFIG },
     });
   });
 

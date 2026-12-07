@@ -13,11 +13,13 @@ export type RuntimeConfigResult =
   | { ok: true; config: RuntimeConfig }
   | { ok: false; error: RuntimeConfigError };
 
+// Defaults for this checkout's self-hosted deployment; a `~/.multica/desktop.json`
+// overrides them when present.
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = Object.freeze({
   schemaVersion: 1,
-  apiUrl: "https://api.multica.ai",
-  wsUrl: "wss://api.multica.ai/ws",
-  appUrl: "https://multica.ai",
+  apiUrl: "https://api-multica.leverup.xyz",
+  wsUrl: "wss://api-multica.leverup.xyz/ws",
+  appUrl: "https://multica.leverup.xyz",
 });
 
 const LOCAL_DEV_RUNTIME_CONFIG: RuntimeConfig = Object.freeze({
