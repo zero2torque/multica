@@ -1,0 +1,44 @@
+# Example values for running Multica on GKE with images built from this
+# checkout and pushed to Artifact Registry.
+#
+# 1. Build and push (from the repository root):
+#      gcloud auth configure-docker us-docker.pkg.dev
+#      REGISTRY=us-docker.pkg.dev/<project>/<repo> TAG=<tag> deploy/images/build-and-push.sh
+# 2. Install:
+#      cp deploy/helm/multica/values.gke.example.yaml my-values.yaml
+#      # replace <project>, <repo>, <tag>, and the example hosts
+#      helm install multica deploy/helm/multica -n multica -f my-values.yaml
+
+images:
+  backend:
+    repository: us-docker.pkg.dev/<project>/<repo>/multica-backend
+    tag: "<tag>"
+  frontend:
+    repository: us-docker.pkg.dev/<project>/<repo>/multica-web
+    tag: "<tag>"
+  # Only pulled when collab.enabled=true.
+  collab:
+    repository: us-docker.pkg.dev/<project>/<repo>/multica-collab
+    tag: "<tag>"
+
+ingress:
+  # GKE's built-in GCE Ingress. The chart renders one Ingress per host, so
+  # each hostname gets its own load balancer IP; create one DNS record per
+  # host. An nginx-ingress controller also works: set className: nginx and
+  # add long-timeout annotations (the realtime WebSocket pings every ~54s):
+  #   nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  # On GCE Ingress, raise the equivalent backend timeout with a BackendConfig
+  # (spec.timeoutSec) attached to the frontend and backend Services.
+  className: gce
+  frontend:
+    host: multica.example.com
+  backend:
+    host: api.multica.example.com
+
+backend:
+  config:
+    appUrl: https://multica.example.com
+    frontendOrigin: https://multica.example.com
+    localUploadBaseUrl: https://api.multica.example.com
+    googleRedirectUri: https://multica.example.com/auth/callback
