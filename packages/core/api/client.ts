@@ -74,6 +74,8 @@ import type {
   UpdateAgentRequest,
   AgentEnvResponse,
   UpdateAgentEnvRequest,
+  IssueSecretsResponse,
+  UpdateIssueSecretsRequest,
   AgentTask,
   AgentActivityBucket,
   AgentRunCount,
@@ -1971,6 +1973,28 @@ export class ApiClient {
       throw new Error("GET /api/issues/:id returned a malformed issue");
     }
     return issue;
+  }
+
+  /**
+   * Returns an issue's secret names with every value masked as "****".
+   * Values are write-only; there is no reveal endpoint. Any workspace
+   * member who can see the issue may edit the map.
+   */
+  async getIssueSecrets(id: string): Promise<IssueSecretsResponse> {
+    return this.fetch(`/api/issues/${encodeURIComponent(id)}/secrets`);
+  }
+
+  /**
+   * Replaces an issue's secret map wholesale. A value equal to "****"
+   * preserves the stored value for that key; omitted keys are removed.
+   * Agent actors get a 403; every successful call writes an
+   * `issue_secret_updated` activity_log row naming keys only.
+   */
+  async updateIssueSecrets(id: string, data: UpdateIssueSecretsRequest): Promise<IssueSecretsResponse> {
+    return this.fetch(`/api/issues/${encodeURIComponent(id)}/secrets`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
   }
 
   async createIssue(

@@ -21,6 +21,7 @@ var guardedRowFields = map[string][]string{
 	"WorkspaceMcpServer":            {"Config", "ConfigSealed"},
 	"ListAgentMcpServersRow":        {"Config", "ConfigSealed"},
 	"ListEnabledAgentMcpServersRow": {"Config", "ConfigSealed"},
+	"IssueSecret":                   {"Secrets", "SecretsSealed"},
 }
 
 // guardedParamFields are the query parameters that write those columns. The
@@ -31,14 +32,16 @@ var guardedParamFields = map[string][]string{
 	"UpdateAgentCustomEnvParams":     {"CustomEnv", "CustomEnvSealed"},
 	"CreateWorkspaceMcpServerParams": {"Config", "ConfigSealed"},
 	"UpdateWorkspaceMcpServerParams": {"Config", "ConfigSealed"},
+	"UpsertIssueSecretsParams":       {"Secrets", "SecretsSealed"},
 }
 
 const codecHelpersFile = "internal/handler/agent_secrets.go"
 
 // paramWriterFiles may set the write parameters, in addition to the helpers.
 var paramWriterFiles = map[string]bool{
-	"internal/handler/agent.go":             true,
-	"internal/handler/agent_env.go":         true,
+	"internal/handler/agent.go":         true,
+	"internal/handler/agent_env.go":     true,
+	"internal/handler/issue_secrets.go": true,
 	"internal/handler/workspace_mcp_api.go": true,
 }
 

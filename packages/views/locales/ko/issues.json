@@ -483,6 +483,33 @@
     "section_parent_issue": "상위 태스크",
     "section_pull_requests": "Pull requests",
     "section_metadata": "메타데이터",
+    "section_secrets": "시크릿",
+    "secrets": {
+      "add_action": "시크릿 추가",
+      "cancel": "취소",
+      "description": "여기에 입력한 값은 이 이슈의 모든 agent 실행에 환경 변수로 전달됩니다. 암호화되어 저장되며 이후 다시 표시되지 않습니다.",
+      "duplicate_keys_toast": "시크릿 이름은 중복될 수 없습니다",
+      "edit": "시크릿 관리",
+      "empty_editable": "이 이슈에는 아직 시크릿이 없습니다.",
+      "hide_value_aria": "값 숨기기",
+      "name_placeholder": "이름",
+      "preserved_hint": "****를 그대로 두면 저장된 값을 유지합니다",
+      "remove_aria": "시크릿 제거",
+      "save": "저장",
+      "saved_toast": "시크릿이 저장되었습니다",
+      "save_failed_toast": "시크릿 저장에 실패했습니다",
+      "show_value_aria": "값 표시",
+      "value_placeholder": "값",
+      "key_aria": "시크릿 이름",
+      "value_aria": "시크릿 값"
+    },
+    "secret_requests": {
+      "title": "계속하려면 다음 시크릿이 필요합니다",
+      "description": "에이전트가 아래 자격 증명을 요청했습니다. 암호화되어 저장되고 이 이슈의 모든 에이전트 실행 환경에 전달되며, 저장된 값은 다시 표시되지 않습니다.",
+      "blank_hint": "비워 두면 나중에 입력할 수 있습니다.",
+      "save": "시크릿 저장",
+      "saved_toast": "시크릿이 저장되었습니다"
+    },
     "sidebar_settings": {
       "open": "사이드바 사용자 지정",
       "title": "사이드바",

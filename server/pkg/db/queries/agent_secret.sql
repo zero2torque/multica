@@ -66,7 +66,9 @@ SELECT
     (SELECT COUNT(*) FROM agent_task_queue
      WHERE status NOT IN ('completed', 'failed', 'cancelled')
        AND runtime_mcp_overlay IS NOT NULL
-       AND jsonb_typeof(runtime_mcp_overlay) <> 'string')::bigint AS task_overlay_plaintext;
+       AND jsonb_typeof(runtime_mcp_overlay) <> 'string')::bigint AS task_overlay_plaintext,
+    (SELECT COUNT(*) FROM issue_secret WHERE secrets_sealed IS NULL AND secrets <> '{}'::jsonb)::bigint AS issue_secret_plaintext,
+    (SELECT COUNT(*) FROM issue_secret WHERE secrets_sealed IS NOT NULL)::bigint AS issue_secret_sealed;
 
 -- name: HasSealedAgentSecrets :one
 -- Startup guard: a process without the data key must not run against a
@@ -76,6 +78,8 @@ SELECT EXISTS (
     WHERE custom_env_sealed IS NOT NULL OR custom_args_sealed IS NOT NULL OR mcp_config_sealed IS NOT NULL
 ) OR EXISTS (
     SELECT 1 FROM workspace_mcp_server WHERE config_sealed IS NOT NULL
+) OR EXISTS (
+    SELECT 1 FROM issue_secret WHERE secrets_sealed IS NOT NULL
 ) AS present;
 
 -- name: CountSealedAgentSecretsByKey :many
@@ -98,6 +102,10 @@ FROM (
     SELECT (get_byte(config_sealed, 1)::bigint << 24 | get_byte(config_sealed, 2) << 16
             | get_byte(config_sealed, 3) << 8 | get_byte(config_sealed, 4))::bigint
     FROM workspace_mcp_server WHERE length(config_sealed) >= 5
+    UNION ALL
+    SELECT (get_byte(secrets_sealed, 1)::bigint << 24 | get_byte(secrets_sealed, 2) << 16
+            | get_byte(secrets_sealed, 3) << 8 | get_byte(secrets_sealed, 4))::bigint
+    FROM issue_secret WHERE length(secrets_sealed) >= 5
     UNION ALL
     -- Task overlays are JSON strings "multica-sealed:v1:<unpadded base64>";
     -- the first 8 base64 characters decode to the format byte and key id.

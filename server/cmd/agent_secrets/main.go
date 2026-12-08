@@ -138,6 +138,7 @@ func printStatus(ctx context.Context, q *db.Queries) error {
 		"mcp_config_plaintext", s.McpConfigPlaintext, "mcp_config_sealed", s.McpConfigSealed,
 		"workspace_mcp_plaintext", s.WorkspaceMcpPlaintext, "workspace_mcp_sealed", s.WorkspaceMcpSealed,
 		"pending_task_overlay_plaintext", s.TaskOverlayPlaintext,
+		"issue_secret_plaintext", s.IssueSecretPlaintext, "issue_secret_sealed", s.IssueSecretSealed,
 	)
 	keys, err := q.CountDataEncryptionKeys(ctx)
 	if err != nil {

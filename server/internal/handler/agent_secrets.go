@@ -1,9 +1,12 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/multica-ai/multica/server/internal/agentsecret"
@@ -11,10 +14,11 @@ import (
 )
 
 // This file is the only place in the handler package that reads or writes the
-// raw secret-bearing columns: agent.custom_env / custom_args / mcp_config and
-// workspace_mcp_server.config, plus their *_sealed siblings. Everything else
-// goes through these helpers so a sealed value is never mistaken for the
-// plaintext one (TestAgentSecretColumnsOnlyAccessedThroughCodec enforces it).
+// raw secret-bearing columns: agent.custom_env / custom_args / mcp_config,
+// workspace_mcp_server.config, issue_secret.secrets, plus their *_sealed
+// siblings. Everything else goes through these helpers so a sealed value is
+// never mistaken for the plaintext one
+// (TestAgentSecretColumnsOnlyAccessedThroughCodec enforces it).
 
 var (
 	agentEnvPlaceholder  = []byte("{}")
@@ -150,4 +154,43 @@ func (h *Handler) taskRuntimeMcpOverlay(task db.AgentTaskQueue, workspaceID pgty
 		return nil, err
 	}
 	return json.RawMessage(raw), nil
+}
+
+// issueSecretValues returns the secret map stored on an issue, never nil.
+func (h *Handler) issueSecretValues(row db.IssueSecret) (map[string]string, error) {
+	raw, err := h.AgentSecrets.Read(agentsecret.FieldIssueSecrets, row.WorkspaceID, row.Secrets, row.SecretsSealed)
+	if err != nil {
+		logAgentSecretReadFailure(agentsecret.FieldIssueSecrets, row.IssueID, err)
+		return nil, err
+	}
+	out := map[string]string{}
+	if len(raw) == 0 {
+		return out, nil
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		slog.Warn("failed to unmarshal issue secrets", "issue_id", uuidToString(row.IssueID), "error", err)
+		return map[string]string{}, nil
+	}
+	if out == nil {
+		return map[string]string{}, nil
+	}
+	return out, nil
+}
+
+// issueSecretValuesByID loads and opens an issue's secret row. A missing row
+// is an empty map, not an error.
+func (h *Handler) issueSecretValuesByID(ctx context.Context, issueID pgtype.UUID) (map[string]string, error) {
+	row, err := h.Queries.GetIssueSecrets(ctx, issueID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return map[string]string{}, nil
+		}
+		return nil, err
+	}
+	return h.issueSecretValues(row)
+}
+
+// sealIssueSecrets returns the (secrets, secrets_sealed) pair to store.
+func (h *Handler) sealIssueSecrets(workspaceID pgtype.UUID, raw []byte) ([]byte, []byte, error) {
+	return h.AgentSecrets.Write(agentsecret.FieldIssueSecrets, workspaceID, raw, agentEnvPlaceholder)
 }

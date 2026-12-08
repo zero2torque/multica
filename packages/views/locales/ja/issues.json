@@ -483,6 +483,33 @@
     "section_parent_issue": "親タスク",
     "section_pull_requests": "Pull requests",
     "section_metadata": "メタデータ",
+    "section_secrets": "シークレット",
+    "secrets": {
+      "add_action": "シークレットを追加",
+      "cancel": "キャンセル",
+      "description": "ここで入力した値は、この issue のすべての agent 実行に環境変数として渡されます。暗号化して保存され、以後表示されません。",
+      "duplicate_keys_toast": "シークレット名は重複できません",
+      "edit": "シークレットを管理",
+      "empty_editable": "この issue にはまだシークレットがありません。",
+      "hide_value_aria": "値を隠す",
+      "name_placeholder": "名前",
+      "preserved_hint": "**** のままにすると保存済みの値を維持します",
+      "remove_aria": "シークレットを削除",
+      "save": "保存",
+      "saved_toast": "シークレットを保存しました",
+      "save_failed_toast": "シークレットの保存に失敗しました",
+      "show_value_aria": "値を表示",
+      "value_placeholder": "値",
+      "key_aria": "シークレット名",
+      "value_aria": "シークレット値"
+    },
+    "secret_requests": {
+      "title": "続行には次のシークレットが必要です",
+      "description": "エージェントが次の認証情報を要求しています。暗号化して保存され、この issue のすべてのエージェント実行環境に渡されます。保存後に値を表示することはできません。",
+      "blank_hint": "空欄のままにすると、後で入力できます。",
+      "save": "シークレットを保存",
+      "saved_toast": "シークレットを保存しました"
+    },
     "sidebar_settings": {
       "open": "サイドバーをカスタマイズ",
       "title": "サイドバー",

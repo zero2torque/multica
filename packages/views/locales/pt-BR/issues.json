@@ -491,6 +491,33 @@
     "section_parent_issue": "Tarefa principal",
     "section_pull_requests": "Pull requests",
     "section_metadata": "Metadados",
+    "section_secrets": "Segredos",
+    "secrets": {
+      "add_action": "Adicionar segredo",
+      "cancel": "Cancelar",
+      "description": "Os valores inseridos aqui chegam como variáveis de ambiente a cada execução de agente nesta issue. Eles são armazenados criptografados e nunca são exibidos novamente.",
+      "duplicate_keys_toast": "Os nomes dos segredos devem ser únicos",
+      "edit": "Gerenciar segredos",
+      "empty_editable": "Esta issue ainda não tem segredos.",
+      "hide_value_aria": "Ocultar valor",
+      "name_placeholder": "NOME",
+      "preserved_hint": "Deixe **** para manter o valor salvo",
+      "remove_aria": "Remover segredo",
+      "save": "Salvar",
+      "saved_toast": "Segredos salvos",
+      "save_failed_toast": "Falha ao salvar os segredos",
+      "show_value_aria": "Mostrar valor",
+      "value_placeholder": "Valor",
+      "key_aria": "Nome do segredo",
+      "value_aria": "Valor do segredo"
+    },
+    "secret_requests": {
+      "title": "Segredos necessários para continuar",
+      "description": "Um agente solicitou as credenciais abaixo. Elas são armazenadas criptografadas e enviadas a cada execução de agente nesta issue; os valores nunca são exibidos novamente.",
+      "blank_hint": "Deixe um campo vazio para preencher depois.",
+      "save": "Salvar segredos",
+      "saved_toast": "Segredos salvos"
+    },
     "sidebar_settings": {
       "open": "Personalizar barra lateral",
       "title": "Barra lateral",

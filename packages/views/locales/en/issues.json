@@ -491,6 +491,33 @@
     "section_parent_issue": "Parent issue",
     "section_pull_requests": "Pull requests",
     "section_metadata": "Metadata",
+    "section_secrets": "Secrets",
+    "secrets": {
+      "add_action": "Add secret",
+      "cancel": "Cancel",
+      "description": "Values entered here reach every agent run on this issue as environment variables. They are stored encrypted and never shown again.",
+      "duplicate_keys_toast": "Secret names must be unique",
+      "edit": "Manage secrets",
+      "empty_editable": "No secrets on this issue yet.",
+      "hide_value_aria": "Hide value",
+      "name_placeholder": "NAME",
+      "preserved_hint": "Leave **** to keep the saved value",
+      "remove_aria": "Remove secret",
+      "save": "Save",
+      "saved_toast": "Secrets saved",
+      "save_failed_toast": "Failed to save secrets",
+      "show_value_aria": "Show value",
+      "value_placeholder": "Value",
+      "key_aria": "Secret name",
+      "value_aria": "Secret value"
+    },
+    "secret_requests": {
+      "title": "Secrets needed to continue",
+      "description": "An agent asked for the credentials below. They are stored encrypted and sent to every agent run on this issue; values are never shown again.",
+      "blank_hint": "Leave a field empty to fill it in later.",
+      "save": "Save secrets",
+      "saved_toast": "Secrets saved"
+    },
     "sidebar_settings": {
       "open": "Customize sidebar",
       "title": "Sidebar",

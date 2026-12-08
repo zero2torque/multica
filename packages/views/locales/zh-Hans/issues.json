@@ -483,6 +483,33 @@
     "section_parent_issue": "父任务",
     "section_pull_requests": "Pull Request",
     "section_metadata": "元数据",
+    "section_secrets": "机密",
+    "secrets": {
+      "add_action": "添加机密",
+      "cancel": "取消",
+      "description": "这里填写的值会作为环境变量提供给本 issue 的每一次 agent 运行，加密存储且之后不再显示。",
+      "duplicate_keys_toast": "机密名称不能重复",
+      "edit": "管理机密",
+      "empty_editable": "本 issue 还没有机密。",
+      "hide_value_aria": "隐藏值",
+      "name_placeholder": "名称",
+      "preserved_hint": "保留 **** 表示不修改已保存的值",
+      "remove_aria": "删除机密",
+      "save": "保存",
+      "saved_toast": "机密已保存",
+      "save_failed_toast": "保存机密失败",
+      "show_value_aria": "显示值",
+      "value_placeholder": "值",
+      "key_aria": "机密名称",
+      "value_aria": "机密值"
+    },
+    "secret_requests": {
+      "title": "继续执行需要以下 Secret",
+      "description": "Agent 请求填写以下凭据。它们会加密保存并注入该 issue 的每次 agent 运行环境，值保存后不可再查看。",
+      "blank_hint": "留空的项可以稍后再填。",
+      "save": "保存 Secret",
+      "saved_toast": "Secret 已保存"
+    },
     "sidebar_settings": {
       "open": "自定义侧边栏",
       "title": "侧边栏",

@@ -483,6 +483,33 @@
     "section_parent_issue": "父任務",
     "section_pull_requests": "Pull Request",
     "section_metadata": "後設資料",
+    "section_secrets": "機密",
+    "secrets": {
+      "add_action": "新增機密",
+      "cancel": "取消",
+      "description": "這裡填寫的值會作為環境變數提供給此 issue 的每一次 agent 執行，加密儲存且之後不再顯示。",
+      "duplicate_keys_toast": "機密名稱不可重複",
+      "edit": "管理機密",
+      "empty_editable": "此 issue 尚無機密。",
+      "hide_value_aria": "隱藏值",
+      "name_placeholder": "名稱",
+      "preserved_hint": "保留 **** 表示不變更已儲存的值",
+      "remove_aria": "移除機密",
+      "save": "儲存",
+      "saved_toast": "機密已儲存",
+      "save_failed_toast": "儲存機密失敗",
+      "show_value_aria": "顯示值",
+      "value_placeholder": "值",
+      "key_aria": "機密名稱",
+      "value_aria": "機密值"
+    },
+    "secret_requests": {
+      "title": "繼續執行需要以下 Secret",
+      "description": "Agent 請求填寫以下憑證。它們會加密保存並注入此 issue 的每次 agent 執行環境，值儲存後不可再檢視。",
+      "blank_hint": "留空的項目可以稍後再填。",
+      "save": "儲存 Secret",
+      "saved_toast": "Secret 已儲存"
+    },
     "sidebar_settings": {
       "open": "自訂側邊欄",
       "title": "側邊欄",

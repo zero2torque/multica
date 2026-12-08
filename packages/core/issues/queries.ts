@@ -129,6 +129,9 @@ export const issueKeys = {
     [...issueKeys.sidebarAll(wsId), source, request, limit] as const,
   detail: (wsId: string, id: string) =>
     [...issueKeys.all(wsId), "detail", id] as const,
+  /** Per-issue secrets: names masked on the wire, values never returned. */
+  secrets: (wsId: string, id: string) =>
+    [...issueKeys.all(wsId), "secrets", id] as const,
   /** Resolve a bare issue identifier (e.g. "MUL-123") to an issue. */
   identifier: (wsId: string, identifier: string) =>
     [...issueKeys.all(wsId), "identifier", identifier] as const,
@@ -488,6 +491,17 @@ export function issueDetailOptions(wsId: string, id: string) {
   return queryOptions({
     queryKey: issueKeys.detail(wsId, id),
     queryFn: () => api.getIssue(id),
+  });
+}
+
+/** The issue's secrets, masked; cheap to refetch after an edit elsewhere. */
+export function issueSecretsOptions(wsId: string, id: string) {
+  return queryOptions({
+    queryKey: issueKeys.secrets(wsId, id),
+    queryFn: () => api.getIssueSecrets(id),
+    enabled: !!id,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
   });
 }
 
