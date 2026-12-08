@@ -2432,6 +2432,14 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 					r.Get("/metadata", h.ListIssueMetadata)
 					r.Put("/metadata/{key}", h.SetIssueMetadataKey)
 					r.Delete("/metadata/{key}", h.DeleteIssueMetadataKey)
+					// Per-issue secrets: humans enter them on the issue and
+					// every agent task for it sees them in its env at claim
+					// time. Values are write-only (GET masks them); agent
+					// actors cannot manage them. See
+					// internal/handler/issue_secrets.go.
+					r.Get("/secrets", h.GetIssueSecrets)
+					r.Put("/secrets", h.UpdateIssueSecrets)
+					r.Post("/secret-requests", h.CreateIssueSecretRequests)
 					r.Put("/properties/{propertyId}", h.SetIssueProperty)
 					r.Delete("/properties/{propertyId}", h.DeleteIssueProperty)
 					r.Get("/environments", h.ListIssueEnvironments)

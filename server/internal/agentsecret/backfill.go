@@ -82,6 +82,9 @@ func Backfill(ctx context.Context, q *db.Queries, codec *Codec, dir Direction, b
 	if err := backfillWorkspaceMcpServers(ctx, q, codec, dir, batchSize, report); err != nil {
 		return report, err
 	}
+	if err := backfillIssueSecrets(ctx, q, codec, dir, batchSize, report); err != nil {
+		return report, err
+	}
 	if err := backfillTaskOverlays(ctx, q, codec, dir, report); err != nil {
 		return report, err
 	}
@@ -244,6 +247,38 @@ func backfillWorkspaceMcpServers(ctx context.Context, q *db.Queries, codec *Code
 			return nil
 		}
 		after = rows[len(rows)-1].ID
+	}
+}
+
+func backfillIssueSecrets(ctx context.Context, q *db.Queries, codec *Codec, dir Direction, batchSize int32, report BackfillReport) error {
+	var after pgtype.UUID
+	after.Valid = true
+	for {
+		rows, err := q.ListIssueSecretBatch(ctx, db.ListIssueSecretBatchParams{AfterID: after, BatchSize: batchSize})
+		if err != nil {
+			return fmt.Errorf("list issue secrets: %w", err)
+		}
+		for _, row := range rows {
+			id := row.IssueID
+			err := backfillValue(codec, dir, row.WorkspaceID, FieldIssueSecrets, row.Secrets, row.SecretsSealed, []byte("{}"),
+				func(sealed, expected []byte) (int64, error) {
+					return q.SealIssueSecrets(ctx, db.SealIssueSecretsParams{ID: id, Sealed: sealed, Expected: expected})
+				},
+				func(plain, expectedSealed []byte) (int64, error) {
+					return q.UnsealIssueSecrets(ctx, db.UnsealIssueSecretsParams{ID: id, Plain: plain, ExpectedSealed: expectedSealed})
+				},
+				func(sealed, expectedSealed []byte) (int64, error) {
+					return q.ResealIssueSecrets(ctx, db.ResealIssueSecretsParams{ID: id, Sealed: sealed, ExpectedSealed: expectedSealed})
+				},
+				report)
+			if err != nil {
+				return err
+			}
+		}
+		if len(rows) < int(batchSize) {
+			return nil
+		}
+		after = rows[len(rows)-1].IssueID
 	}
 }
 

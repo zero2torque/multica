@@ -18,6 +18,7 @@ export const ISSUE_SIDEBAR_SECTIONS = [
   "apps",
   "execution_log",
   "metadata",
+  "secrets",
 ] as const;
 
 export type IssueSidebarSection = (typeof ISSUE_SIDEBAR_SECTIONS)[number];

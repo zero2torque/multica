@@ -217,6 +217,8 @@ import { IssueSidebarFooter } from "./issue-sidebar-footer";
 import { SystemWakeupChips } from "./system-wakeup-chip";
 import { matchesPinyin } from "../../editor/extensions/pinyin-match";
 import { MetadataSection } from "./metadata-section";
+import { IssueSecretsSection } from "./issue-secrets-section";
+import { IssueSecretRequestCard } from "./issue-secret-request-card";
 import { IssueSidebarCollapsible, IssueSidebarSectionHeader, IssueSidebarPropertyGrid } from "./issue-sidebar-section";
 import { IssueSidebarSections, letSidebarSettingsDragKeysThrough } from "./issue-sidebar-settings";
 import { useT } from "../../i18n";
@@ -3650,6 +3652,10 @@ export function IssueDetail({ issueId, onDelete, inbox, defaultSidebarOpen = tru
     // Execution summary owns its query, realtime updates and disclosure.
     execution_log: <ExecutionLogSection key={id} issueId={id} identifier={issue.identifier} issueTitle={issue.title} hasChildren={childIssues.length > 0} />,
     metadata: <MetadataSection metadata={issue.metadata ?? {}} />,
+    // Per-issue secrets — names only, values are write-only. Enters here
+    // from the human who owns the deploy task (for example a Worker
+    // secret) and reaches the agent runs as env vars.
+    secrets: <IssueSecretsSection issueId={id} />,
   };
 
   const sidebarContent = landingChromeHeld ? (
@@ -4169,6 +4175,8 @@ export function IssueDetail({ issueId, onDelete, inbox, defaultSidebarOpen = tru
               }}
             />
           )}
+
+          {!guest && <IssueSecretRequestCard key={id} issueId={id} />}
 
           <div
             {...(guest ? {} : descDropZoneProps)}

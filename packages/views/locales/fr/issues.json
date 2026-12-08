@@ -491,6 +491,33 @@
     "section_parent_issue": "Tâche parente",
     "section_pull_requests": "Pull requests",
     "section_metadata": "Métadonnées",
+    "section_secrets": "Secrets",
+    "secrets": {
+      "add_action": "Ajouter un secret",
+      "cancel": "Annuler",
+      "description": "Les valeurs saisies ici sont transmises en tant que variables d'environnement à chaque exécution d'agent sur cette issue. Elles sont stockées chiffrées et ne sont plus jamais affichées.",
+      "duplicate_keys_toast": "Les noms de secrets doivent être uniques",
+      "edit": "Gérer les secrets",
+      "empty_editable": "Cette issue n'a pas encore de secrets.",
+      "hide_value_aria": "Masquer la valeur",
+      "name_placeholder": "NOM",
+      "preserved_hint": "Laissez **** pour conserver la valeur enregistrée",
+      "remove_aria": "Supprimer le secret",
+      "save": "Enregistrer",
+      "saved_toast": "Secrets enregistrés",
+      "save_failed_toast": "Échec de l'enregistrement des secrets",
+      "show_value_aria": "Afficher la valeur",
+      "value_placeholder": "Valeur",
+      "key_aria": "Nom du secret",
+      "value_aria": "Valeur du secret"
+    },
+    "secret_requests": {
+      "title": "Des secrets sont requis pour continuer",
+      "description": "Un agent a demandé les identifiants ci-dessous. Ils sont stockés chiffrés et transmis à chaque exécution d'agent sur cette issue ; les valeurs ne sont plus jamais affichées.",
+      "blank_hint": "Laissez un champ vide pour le remplir plus tard.",
+      "save": "Enregistrer les secrets",
+      "saved_toast": "Secrets enregistrés"
+    },
     "sidebar_settings": {
       "open": "Personnaliser la barre latérale",
       "title": "Barre latérale",

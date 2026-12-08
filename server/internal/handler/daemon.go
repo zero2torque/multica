@@ -3243,7 +3243,7 @@ func (h *Handler) buildClaimedTaskResponse(r *http.Request, task *db.AgentTaskQu
 		}
 		return h.failClaimedTaskBeforeLaunch(
 			r.Context(), task,
-			"This agent's saved settings could not be decrypted on the server. Ask a workspace admin to check the server's agent secret key configuration.",
+			"This agent's saved settings or the issue's secrets could not be decrypted on the server. Ask a workspace admin to check the server's agent secret key configuration.",
 			taskfailure.ReasonEnvironmentPrepareFailed,
 			"error_agent_secret_unavailable", http.StatusConflict, "agent settings could not be decrypted",
 		)
@@ -3253,6 +3253,44 @@ func (h *Handler) buildClaimedTaskResponse(r *http.Request, task *db.AgentTaskQu
 	mcpConfig, mcpErr := h.agentMcpConfig(agent)
 	if err := errors.Join(envErr, argsErr, mcpErr); err != nil {
 		return resp, deliveredCommentIDs, issueSnapshot, agentSkillCount, builtinSkillCount, failSecretUnavailable(err)
+	}
+	// Fold in the secrets a human entered on the issue (issue_secret, see
+	// issue_secrets.go). They ride the same env so the value never has to
+	// appear in the issue text, and every task for the issue — including the
+	// deploy that consumes them — sees them at claim time. Agent settings win
+	// on key collisions: an entry on the issue must not be able to shadow the
+	// agent's platform credentials.
+	if task.IssueID.Valid {
+		issueSecretRow, rowErr := h.Queries.GetIssueSecrets(r.Context(), task.IssueID)
+		if rowErr != nil && !errors.Is(rowErr, pgx.ErrNoRows) {
+			slog.Error("daemon claim: load issue secrets failed; requeueing claim",
+				"task_id", uuidToString(task.ID), "issue_id", uuidToString(task.IssueID), "error", rowErr)
+			if _, requeueErr := h.TaskService.RequeueTaskAfterClaimFailure(r.Context(), *task); requeueErr != nil {
+				slog.Error("daemon claim: requeue after issue secret load failure failed; stale reclaim will recover it",
+					"task_id", uuidToString(task.ID), "error", requeueErr)
+			}
+			return resp, deliveredCommentIDs, issueSnapshot, agentSkillCount, builtinSkillCount, &claimBuildFailure{
+				outcome: "error_load_issue_secrets",
+				status:  http.StatusInternalServerError,
+				message: "failed to load issue secrets",
+			}
+		}
+		if rowErr == nil {
+			issueEnv, err := h.issueSecretValues(issueSecretRow)
+			if err != nil {
+				return resp, deliveredCommentIDs, issueSnapshot, agentSkillCount, builtinSkillCount, failSecretUnavailable(err)
+			}
+			if len(issueEnv) > 0 {
+				folded := make(map[string]string, len(issueEnv)+len(customEnv))
+				for k, v := range issueEnv {
+					folded[k] = v
+				}
+				for k, v := range customEnv {
+					folded[k] = v
+				}
+				customEnv = folded
+			}
+		}
 	}
 	// Fold in the workspace MCP servers this agent has been explicitly
 	// given (GH #6062). Only bound AND enabled servers are read, so a

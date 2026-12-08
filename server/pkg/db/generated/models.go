@@ -1371,6 +1371,32 @@ type IssueReaction struct {
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }
 
+// Secrets entered on an issue; injected into the env of agent runs for that issue.
+type IssueSecret struct {
+	IssueID     pgtype.UUID `json:"issue_id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	Secrets     []byte      `json:"secrets"`
+	// AES-256-GCM sealed secrets JSON (agentsecret v1). Authoritative when non-NULL; secrets then holds '{}'.
+	SecretsSealed []byte             `json:"secrets_sealed"`
+	UpdatedBy     pgtype.UUID        `json:"updated_by"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
+// Secrets an agent (or member) asked a human to fill in on an issue; rendered as an in-issue form.
+type IssueSecretRequest struct {
+	ID          pgtype.UUID `json:"id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	// Env-style secret name, validated by the issue secrets endpoint.
+	SecretKey string `json:"secret_key"`
+	// Why the requester needs this secret, shown in the form.
+	Reason string `json:"reason"`
+	// member or agent; requested_by_id points at user or agent accordingly.
+	RequestedByType string             `json:"requested_by_type"`
+	RequestedByID   pgtype.UUID        `json:"requested_by_id"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+}
+
 type IssueSourceContext struct {
 	ID               pgtype.UUID        `json:"id"`
 	WorkspaceID      pgtype.UUID        `json:"workspace_id"`

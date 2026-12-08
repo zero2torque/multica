@@ -54,6 +54,40 @@ export interface IssueReaction {
 export type IssueMetadataValue = string | number | boolean;
 export type IssueMetadata = Record<string, IssueMetadataValue>;
 
+/**
+ * One pending secret request: an agent (or member) named a credential the
+ * issue still needs. The issue page renders a form from these; saving a
+ * value through the secrets endpoint removes the request.
+ */
+export interface IssueSecretRequest {
+  key: string;
+  reason?: string;
+  requested_by_type?: "member" | "agent";
+  created_at?: string;
+}
+
+/**
+ * Wire shape for the per-issue secrets endpoints (`GET/PUT
+ * /api/issues/{id}/secrets`). Secret values are write-only: the server
+ * returns every value as the masked sentinel and never a real value. Any
+ * workspace member who can see the issue may edit the map.
+ */
+export interface IssueSecretsResponse {
+  issue_id: string;
+  secrets: Record<string, string>;
+  requests?: IssueSecretRequest[];
+  updated_at?: string;
+}
+
+/**
+ * Body for `PUT /api/issues/{id}/secrets`. Replaces the map wholesale; a
+ * value equal to `"****"` keeps the stored value for that key, and a key
+ * absent from the map is removed.
+ */
+export interface UpdateIssueSecretsRequest {
+  secrets: Record<string, string>;
+}
+
 export interface SourceContextAttachment {
   id: string;
   source_attachment_id?: string;

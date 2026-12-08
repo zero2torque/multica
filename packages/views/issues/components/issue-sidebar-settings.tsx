@@ -62,6 +62,7 @@ export function useIssueSidebarSectionLabels(): Record<IssueSidebarSection, stri
     apps: t(($) => $.app_calls.section_title),
     execution_log: t(($) => $.execution_log.section),
     metadata: t(($) => $.detail.section_metadata),
+    secrets: t(($) => $.detail.section_secrets),
   };
 }
 
