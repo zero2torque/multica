@@ -31,23 +31,26 @@ For install script or manual installs, use:
 multica update
 ```
 
-`multica update` uses GitHub Releases by default. Self-hosted installations can
-point the CLI at a GitHub Releases-compatible metadata mirror and an artifact
-mirror without changing the command. To let a daemon poll that source, also
-enable self-update explicitly because self-hosted auto-update is disabled by
-default:
+`multica update` uses GitHub Releases by default, from `zero2torque/multica`.
+Installations can point the CLI at another repository or at a GitHub
+Releases-compatible metadata mirror and an artifact mirror without changing the
+command:
 
 ```bash
+export MULTICA_RELEASE_REPO=someone/multica
 export MULTICA_RELEASE_API_BASE_URL=https://updates.example/api
 export MULTICA_RELEASE_DOWNLOAD_BASE_URL=https://updates.example/releases/download
-export MULTICA_DAEMON_AUTO_UPDATE=true
 multica update
 ```
 
-The metadata mirror must serve `/repos/multica-ai/multica/releases/latest` and
-`/repos/multica-ai/multica/releases/tags/<tag>`. The artifact mirror must serve
+The metadata mirror must serve `/repos/<owner>/<repo>/releases/latest` and
+`/repos/<owner>/<repo>/releases/tags/<tag>`. The artifact mirror must serve
 `/<tag>/<asset-name>` and preserve the published `checksums.txt` contents.
 When these variables are unset, the GitHub defaults remain unchanged.
+
+Daemons poll that same source every six hours and upgrade themselves when idle.
+Set `MULTICA_DAEMON_AUTO_UPDATE=false` or pass `--no-auto-update` to keep a
+runtime host on the binary you installed.
 
 ## Quick Start
 
