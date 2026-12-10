@@ -157,7 +157,7 @@ function Everything() {
   );
 }
 
-const BUILD_COMMANDS = `git clone https://github.com/multica-ai/multica.git
+const BUILD_COMMANDS = `git clone https://github.com/zero2torque/multica.git
 cd multica
 pnpm install
 pnpm ios:mobile:device:prod:release`;
