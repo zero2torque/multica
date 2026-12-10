@@ -15,12 +15,6 @@ import type { DaemonInstallPrep } from "./update-install-gate";
 import { classifyUpdaterError } from "./updater-errors";
 import { type DialogLocale, resolveDialogLocale } from "./dialog-locale";
 
-// This checkout packages a client for a self-hosted deployment with no
-// release feed of its own. Polling the public Multica releases would install
-// the upstream cloud build over this one, so packaged builds disable all
-// update traffic. Dev/test (unpackaged) runs keep the normal paths.
-const UPDATES_DISABLED = true;
-
 // Silent background updates: electron-updater downloads on its own as soon
 // as `update-available` fires; we only surface UI when the package is fully
 // downloaded and ready to install on next quit.
@@ -216,38 +210,10 @@ function sendToLiveRenderer(
   }
 }
 
-// Inert IPC surface so the renderer's update UI keeps working in packaged
-// self-host builds without ever contacting an update feed.
-function registerDisabledUpdaterIpc(): void {
-  ipcMain.handle("updater:get-download-state", (): UpdaterDownloadState => ({ status: "idle" }));
-  ipcMain.handle("updater:download", () => undefined);
-  ipcMain.handle("updater:install", async () => undefined);
-  ipcMain.handle(
-    "updater:get-preferences",
-    async (): Promise<UpdaterPreferences> => ({ automaticUpdates: false }),
-  );
-  ipcMain.handle(
-    "updater:set-automatic-updates",
-    async (): Promise<UpdaterPreferences> => ({ automaticUpdates: false }),
-  );
-  ipcMain.handle(
-    "updater:check",
-    async (): Promise<ManualUpdateCheckResult> => ({
-      ok: false,
-      error: "Updates are disabled in this build",
-      reason: "unavailable",
-    }),
-  );
-}
-
 export function setupAutoUpdater(
   getMainWindows: () => readonly BrowserWindow[],
   options: SetupAutoUpdaterOptions = {},
 ): void {
-  if (UPDATES_DISABLED && app.isPackaged) {
-    registerDisabledUpdaterIpc();
-    return;
-  }
   // Every main window mounts the update banner, so each one hears progress.
   const broadcast = (channel: RendererChannel, payload: unknown) => {
     for (const win of getMainWindows()) sendToLiveRenderer(win, channel, payload);
