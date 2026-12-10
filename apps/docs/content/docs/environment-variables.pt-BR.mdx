@@ -296,7 +296,7 @@ As variáveis abaixo são lidas no computador que executa seus agentes, e não n
 | `MULTICA_CODEX_MEMORY` | desligado | Defina como `1`, `true`, `yes` ou `on` para manter a memória nativa do Codex em execuções gerenciadas pelo daemon; ela vem desligada por execução por padrão. Veja [Memória nativa e subagentes do Codex](/daemon-runtimes#codex-memory) |
 | `MULTICA_CODEX_MULTI_AGENT` | desligado | Mesmos valores; mantém os subagentes nativos do Codex. A execução conta como concluída quando a thread pai termina, portanto resultados que os subagentes ainda não devolveram são perdidos |
 | `MULTICA_CODEX_TURN_INTERRUPT_TIMEOUT` | `2s` | Período de carência após o cancelamento para o app-server do Codex confirmar `turn/interrupt` e emitir `turn/completed`, preservando o uso final de tokens antes do encerramento forçado do processo. Em hosts excepcionalmente lentos, ajuste a partir da latência de interrupção registrada nos logs do daemon |
-| `MULTICA_DAEMON_AUTO_UPDATE` | Cloud `true`; self-hosted `false` | Define se o daemon verifica e aplica atualizações da CLI automaticamente |
+| `MULTICA_DAEMON_AUTO_UPDATE` | `true` | Define se o daemon verifica e aplica atualizações da CLI automaticamente |
 | `MULTICA_DAEMON_AUTO_UPDATE_INTERVAL` | `6h` | Intervalo de verificação de atualizações |
 | `MULTICA_DAEMON_AUTO_RELOAD` | `true` | Define se o daemon reinicia ao detectar um binário `multica` substituído em disco fora de banda (`brew upgrade`, novo download, build local). Independente de `MULTICA_DAEMON_AUTO_UPDATE` |
 | `MULTICA_WORKSPACES_ROOT` | `~/multica_workspaces` | Diretório raiz para os diretórios de trabalho das execuções |

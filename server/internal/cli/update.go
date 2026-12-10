@@ -33,11 +33,17 @@ const ChecksumManifestName = "checksums.txt"
 
 const defaultReleaseAPIBaseURL = "https://api.github.com"
 
+// defaultReleaseRepo is the GitHub repository releases are published to and
+// pulled from. MULTICA_RELEASE_REPO overrides it with another owner/name pair
+// (a fork publishing its own binaries, or a mirror serving the same API shape).
+const defaultReleaseRepo = "zero2torque/multica"
+
 // MULTICA_RELEASE_API_BASE_URL points at a GitHub Releases API-compatible
 // mirror. MULTICA_RELEASE_DOWNLOAD_BASE_URL points at an artifact mirror
 // serving /<tag>/<asset-name>; when unset, the release-provided URLs win.
 const releaseAPIBaseURLEnv = "MULTICA_RELEASE_API_BASE_URL"
 const releaseDownloadBaseURLEnv = "MULTICA_RELEASE_DOWNLOAD_BASE_URL"
+const releaseRepoEnv = "MULTICA_RELEASE_REPO"
 
 const DefaultUpdateDownloadTimeout = 120 * time.Second
 
@@ -50,6 +56,13 @@ func releaseAPIBaseURL() string {
 
 func releaseDownloadBaseURL() string {
 	return strings.TrimRight(strings.TrimSpace(os.Getenv(releaseDownloadBaseURLEnv)), "/")
+}
+
+func releaseRepo() string {
+	if value := strings.TrimSpace(os.Getenv(releaseRepoEnv)); value != "" {
+		return value
+	}
+	return defaultReleaseRepo
 }
 
 func releaseAssetDownloadURL(assetName, targetVersion, fallback string) string {
@@ -254,7 +267,7 @@ func verifyAssetSHA256(data []byte, expectedHex, assetName string) error {
 
 func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
 	client := &http.Client{Timeout: 10 * time.Second}
-	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/tags/"+url.PathEscape(tag), nil)
+	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/"+releaseRepo()+"/releases/tags/"+url.PathEscape(tag), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -277,10 +290,10 @@ func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
 	return &release, nil
 }
 
-// FetchLatestRelease fetches the latest release tag from the multica GitHub repo.
+// FetchLatestRelease fetches the latest release tag from the configured GitHub repo.
 func FetchLatestRelease() (*GitHubRelease, error) {
 	client := &http.Client{Timeout: 10 * time.Second}
-	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/latest", nil)
+	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/"+releaseRepo()+"/releases/latest", nil)
 	if err != nil {
 		return nil, err
 	}
@@ -346,10 +359,21 @@ func GetBrewPrefix() string {
 	return strings.TrimSpace(string(out))
 }
 
-// UpdateViaBrew runs `brew upgrade multica-ai/tap/multica`.
+// BrewPackage is the tap formula for the configured release repo. This build
+// publishes no formula of its own, so a brew-installed binary fails the
+// upgrade loudly instead of silently landing the upstream build.
+func BrewPackage() string {
+	owner, _, found := strings.Cut(releaseRepo(), "/")
+	if !found || owner == "" {
+		return defaultReleaseRepo + "/tap/multica"
+	}
+	return owner + "/tap/multica"
+}
+
+// UpdateViaBrew runs `brew upgrade <owner>/tap/multica`.
 // Returns the combined output and any error.
 func UpdateViaBrew() (string, error) {
-	cmd := exec.Command("brew", "upgrade", "multica-ai/tap/multica")
+	cmd := exec.Command("brew", "upgrade", BrewPackage())
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), fmt.Errorf("brew upgrade failed: %w", err)

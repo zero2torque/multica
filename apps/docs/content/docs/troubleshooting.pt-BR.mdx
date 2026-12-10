@@ -187,7 +187,7 @@ Para restaurar o acesso:
 2. Em um Mac que roda sem supervisão, conceda Acesso Total ao Disco ao novo binário. Imprima o caminho dele com `realpath "$(command -v multica)"` e, em **Ajustes do Sistema → Privacidade e Segurança → Acesso Total ao Disco**, remova a entrada antiga de `multica` e adicione esse caminho (pressione ⌘⇧G no seletor de arquivos para colá-lo).
 3. Reinicie o daemon da mesma forma que o iniciou: `multica daemon restart`, ou `launchctl kickstart -k gui/$(id -u)/<label>` para um LaunchAgent.
 
-Repita isso após cada atualização da CLI. A atualização automática vem ativada por padrão apenas para daemons conectados ao Multica Cloud; inicie o daemon com `--no-auto-update` para que atualizações aconteçam apenas quando você as executar. A CLI empacotada no [Multica Desktop](/desktop-app) é assinada com um Developer ID, portanto suas permissões sobrevivem às atualizações.
+Repita isso após cada atualização da CLI. A atualização automática vem ativada por padrão; inicie o daemon com `--no-auto-update` para que atualizações aconteçam apenas quando você as executar. A CLI empacotada no [Multica Desktop](/desktop-app) é assinada com um Developer ID, portanto suas permissões sobrevivem às atualizações.
 
 </Accordion>
 <Accordion title="Execuções do Hermes reinstalam dependências após você usar a CLI do Hermes" id="hermes-runs-reinstall-dependencies-after-you-use-the-hermes-cli" value="hermes-runs-reinstall-dependencies-after-you-use-the-hermes-cli">

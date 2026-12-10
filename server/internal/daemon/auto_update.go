@@ -104,12 +104,12 @@ var selfReloadProbeTimeout = 10 * time.Second
 // the next launch and re-execing would fight the app's own lifecycle.
 //
 // The GitHub half is additionally skipped when the operator opted out
-// (--no-auto-update / MULTICA_DAEMON_AUTO_UPDATE=false), when the server is
-// self-hosted (default-off, MUL-2381), or when the running version isn't a
-// tagged release — source builds (`make daemon`) report a `git describe`-style
-// version and upgrading them to a public release would silently discard the dev
-// work on the machine. None of those apply to the on-disk half, which follows a
-// binary the operator installed themselves; see trySelfReload.
+// (--no-auto-update / MULTICA_DAEMON_AUTO_UPDATE=false) or when the running
+// version isn't a tagged release — source builds (`make daemon`) report a
+// `git describe`-style version and upgrading them to a public release would
+// silently discard the dev work on the machine. Neither of those applies to
+// the on-disk half, which follows a binary the operator installed themselves;
+// see trySelfReload.
 //
 // Each tick is silent on the happy path so the log stays uncluttered for users
 // who run the daemon for weeks at a time.
